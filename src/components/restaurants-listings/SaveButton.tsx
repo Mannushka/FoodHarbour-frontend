@@ -4,6 +4,7 @@ import axios from "axios";
 import { validateId } from "../../utils/validateId";
 import { useEffect, useState } from "react";
 import { Button } from "@chakra-ui/react";
+import { useAuth0 } from "@auth0/auth0-react";
 import useAuth from "../../hooks/useAuth";
 
 interface SaveButtonProps {
@@ -17,10 +18,16 @@ const SaveButton = ({
   const { userId } = useUserInfo();
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [token, setToken] = useState<string>("");
+  const { isAuthenticated } = useAuth0();
   const { checkUser } = useAuth();
 
   useEffect(() => {
     const checkIfRestaurantSaved = async (): Promise<void> => {
+      if (!userId || !token || !isAuthenticated) {
+        setIsSaved(false);
+        return;
+      }
+
       try {
         validateId(restaurantId, RESTAURANT);
         validateId(userId, USER);
@@ -33,23 +40,28 @@ const SaveButton = ({
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            },
           );
           setIsSaved(response.data.isRestaurantSaved);
         }
       } catch (error) {
         console.error(error);
         throw new Error(
-          "An error occurred while checking if the restaurant is saved."
+          "An error occurred while checking if the restaurant is saved.",
         );
       }
     };
 
     checkIfRestaurantSaved();
-  }, [restaurantId, userId, isSaved, token]);
+  }, [restaurantId, userId, token, isAuthenticated]);
 
   useEffect(() => {
     const handleCheckUser = async (): Promise<void> => {
+      if (!userId || !isAuthenticated) {
+        setToken("");
+        setIsSaved(false);
+        return;
+      }
       try {
         const accessToken = await checkUser();
         if (accessToken) setToken(accessToken);
@@ -58,7 +70,7 @@ const SaveButton = ({
       }
     };
     handleCheckUser();
-  }, [checkUser, userId]);
+  }, [checkUser, userId, isAuthenticated]);
 
   const saveRestaurant = async (): Promise<void> => {
     try {
@@ -74,7 +86,7 @@ const SaveButton = ({
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
         if (response.status === 201) setIsSaved(true);
       }
@@ -95,7 +107,7 @@ const SaveButton = ({
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
 
         if (response.status === 204) setIsSaved(false);
