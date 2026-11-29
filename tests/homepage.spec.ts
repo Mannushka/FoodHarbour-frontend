@@ -111,4 +111,28 @@ test.describe("homepage rendering", () => {
       ).toHaveCount(0);
     }
   });
+
+  //test restaurant link navigation:
+  //1) locate the card, 2)locate the restaurant name, 3)click it, 4) assert the redirection to the restaurant page
+
+  test("clicking the restaurant name on the review card redirects the user to the restaurant page", async ({
+    page,
+  }) => {
+    for (const review of reviews) {
+      await homePage.navigateToHomePage();
+      // await page.goto("/");
+      const reviewCard = homePage.reviewCardByRestaurant(
+        review.restaurant,
+        review.author,
+      );
+      const restaurantLink = homePage.restaurantLink(
+        reviewCard,
+        review.restaurant,
+      );
+      await restaurantLink.click();
+      await expect(page).toHaveURL(
+        new RegExp(`restaurants/${review.restaurantId}$`),
+      );
+    }
+  });
 });

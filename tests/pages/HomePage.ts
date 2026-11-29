@@ -30,6 +30,10 @@ export class HomePage {
     return card.getByRole("button", { name: buttonName });
   }
 
+  restaurantLink(card: Locator, restaurantName: string): Locator {
+    return card.getByRole("link", { name: restaurantName });
+  }
+
   starRating(card: Locator): Locator {
     return card.getByRole("img", { name: /Rating:/ });
   }

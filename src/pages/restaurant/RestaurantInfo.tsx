@@ -30,7 +30,7 @@ const RestaurantInfo = () => {
       if (restaurantId) {
         try {
           const response = await axios.get(
-            `${BACKEND_URL}/restaurants/${restaurantId}`
+            `${BACKEND_URL}/restaurants/${restaurantId}`,
           );
           setRestaurant(response.data);
           updateRestaurantId(response.data.id);
