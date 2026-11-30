@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { HomePage } from "./pages/homepage";
+import { HomePage } from "./pages/HomePage";
 import {
   FIRST_IMAGE_ALT,
   SECOND_IMAGE_ALT,
