@@ -150,5 +150,11 @@ test.describe("homepage rendering", () => {
     await expect(homePage.paginationNumberedPageButtons).toHaveCount(
       PAGE_NUMBERS.length,
     );
+
+    for (const pageNumber of PAGE_NUMBERS) {
+      await expect(
+        homePage.paginationNumberedPageButton(pageNumber),
+      ).toBeVisible();
+    }
   });
 });
