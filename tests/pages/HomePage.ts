@@ -8,6 +8,9 @@ export class HomePage {
   readonly recentActivityHeading: Locator;
   readonly reviewCardsContainer: Locator;
   readonly reviewCards: Locator;
+  readonly paginationContainer: Locator;
+  readonly paginationNumberedPageButtons: Locator;
+
   reviewCardByRestaurant(restaurantName: string, author: string): Locator {
     return this.reviewCardsContainer.locator(".review-card", {
       hasText: `${author} created a review for ${restaurantName}`,
@@ -38,6 +41,12 @@ export class HomePage {
     return card.getByRole("img", { name: /Rating:/ });
   }
 
+  paginationNumberedPageButton(pageNumber: number): Locator {
+    return this.paginationContainer.getByRole("button", {
+      name: new RegExp(`^Page ${pageNumber}(?: is your current page)?$`),
+    });
+  }
+
   constructor(page: Page) {
     this.page = page;
     this.imageCarousel = page.getByRole("region", { name: "Image Carousel" });
@@ -53,6 +62,15 @@ export class HomePage {
     });
     this.reviewCardsContainer = page.locator(".all-reviews-container");
     this.reviewCards = this.reviewCardsContainer.locator(".review-card");
+
+    this.paginationContainer = page.getByRole("navigation", {
+      name: "Pagination",
+    });
+
+    this.paginationNumberedPageButtons = this.paginationContainer.getByRole(
+      "button",
+      { name: new RegExp(/^Page \d+(?: is your current page)?$/) },
+    );
   }
 
   async navigateToHomePage() {

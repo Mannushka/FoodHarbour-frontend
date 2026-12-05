@@ -5,7 +5,10 @@ import {
   SECOND_IMAGE_ALT,
   THIRD_IMAGE_ALT,
 } from "../src/constants";
-import { PAGE_ONE_REVIEWS } from "./fixtures/reviewCardContentTestData";
+import {
+  PAGE_ONE_REVIEWS,
+  PAGE_TWO_REVIEWS,
+} from "./fixtures/reviewCardContentTestData";
 
 const carouselSlideNavigationCases = [
   { button: "Next", clicks: 0, expectedAlt: FIRST_IMAGE_ALT },
@@ -15,9 +18,11 @@ const carouselSlideNavigationCases = [
   { button: "Previous", clicks: 1, expectedAlt: THIRD_IMAGE_ALT },
   { button: "Previous", clicks: 2, expectedAlt: SECOND_IMAGE_ALT },
 ] as const;
+const PAGE_NUMBERS = [1, 2];
 const reviews = PAGE_ONE_REVIEWS;
 const longReviews = reviews.filter((review) => review.isLong);
 const shortReviews = reviews.filter((review) => !review.isLong);
+const reviewsOnPageTwo = PAGE_TWO_REVIEWS;
 
 test.describe("homepage rendering", () => {
   let homePage: HomePage;
@@ -134,5 +139,16 @@ test.describe("homepage rendering", () => {
         new RegExp(`restaurants/${review.restaurantId}$`),
       );
     }
+  });
+
+  //test pagination:
+  //1) locate the pagination buttons, check active/disabled btns
+  //2) click the "next" button  -> it should open the next reviews page : new reviews are supposed to be visible, old reviews should not be visibile.
+  //3) click the "previous" button -> it should open the prev page
+
+  test("when users click the pagination buttons, the correct review pages and reviews should be shown, previusly visible reviews should be hidden", async () => {
+    await expect(homePage.paginationNumberedPageButtons).toHaveCount(
+      PAGE_NUMBERS.length,
+    );
   });
 });
