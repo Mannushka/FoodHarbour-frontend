@@ -23,6 +23,10 @@ const reviews = PAGE_ONE_REVIEWS;
 const longReviews = reviews.filter((review) => review.isLong);
 const shortReviews = reviews.filter((review) => !review.isLong);
 const reviewsOnPageTwo = PAGE_TWO_REVIEWS;
+const reviewPages = [
+  { pageNum: 1, reviews: PAGE_ONE_REVIEWS },
+  { pageNum: 2, reviews: PAGE_TWO_REVIEWS },
+];
 
 test.describe("homepage rendering", () => {
   let homePage: HomePage;
@@ -148,13 +152,42 @@ test.describe("homepage rendering", () => {
 
   test("when users click the pagination buttons, the correct review pages and reviews should be shown, previusly visible reviews should be hidden", async () => {
     await expect(homePage.paginationNumberedPageButtons).toHaveCount(
-      PAGE_NUMBERS.length,
+      reviewPages.length,
     );
 
-    for (const pageNumber of PAGE_NUMBERS) {
+    for (const reviewPage of reviewPages) {
+      const pageNum = reviewPage.pageNum;
+      const reviews = reviewPage.reviews;
+      const pageButton = homePage.paginationNumberedPageButton(pageNum);
+      const reviewCards = homePage.reviewCards;
       await expect(
-        homePage.paginationNumberedPageButton(pageNumber),
+        homePage.paginationNumberedPageButton(pageNum),
       ).toBeVisible();
+
+      await pageButton.click();
+
+      await expect(pageButton).toHaveAttribute("aria-current", "page"); // the page button becomes active when clicked
+
+      await expect(reviewCards).toHaveCount(reviews.length); // the correct number of review cards is displayed on each page
+
+      for (const review of reviews) {
+        //each review card contains the right info
+        const reviewCard = homePage.reviewCardByRestaurant(
+          review.restaurant,
+          review.author,
+        );
+
+        await expect(reviewCard).toContainText(
+          `${review.author} created a review for ${review.restaurant}`,
+        );
+        await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
+          `Rating: ${review.rating} out of 5`,
+        );
+        await expect(reviewCard).toContainText(review.textSnippet);
+        await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
+          review.photoCount,
+        );
+      }
     }
   });
 });
