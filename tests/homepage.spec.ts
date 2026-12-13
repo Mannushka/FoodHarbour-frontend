@@ -8,6 +8,7 @@ import {
 import {
   PAGE_ONE_REVIEWS,
   PAGE_TWO_REVIEWS,
+  type ReviewFixtureEntry,
 } from "./fixtures/reviewCardContentTestData";
 
 const carouselSlideNavigationCases = [
@@ -30,6 +31,28 @@ const shortReviews = reviewsOnPageOne.filter((review) => !review.isLong);
 
 test.describe("homepage rendering", () => {
   let homePage: HomePage;
+
+  const checkIfReviewCardsMatch = async (
+    reviews: ReviewFixtureEntry[],
+  ): Promise<void> => {
+    for (const review of reviews) {
+      const reviewCard = homePage.reviewCardByRestaurant(
+        review.restaurant,
+        review.author,
+      );
+
+      await expect(reviewCard).toContainText(
+        `${review.author} created a review for ${review.restaurant}`,
+      );
+      await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
+        `Rating: ${review.rating} out of 5`,
+      );
+      await expect(reviewCard).toContainText(review.textSnippet);
+      await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
+        review.photoCount,
+      );
+    }
+  };
 
   test.beforeEach(async ({ page }) => {
     homePage = new HomePage(page);
@@ -64,24 +87,7 @@ test.describe("homepage rendering", () => {
 
   test("recent activity page 1: 9 review cards render with author, rating, text and photos", async () => {
     await expect(homePage.reviewCards).toHaveCount(9);
-
-    for (const review of reviewsOnPageOne) {
-      const reviewCard = homePage.reviewCardByRestaurant(
-        review.restaurant,
-        review.author,
-      );
-
-      await expect(reviewCard).toContainText(
-        `${review.author} created a review for ${review.restaurant}`,
-      );
-      await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
-        `Rating: ${review.rating} out of 5`,
-      );
-      await expect(reviewCard).toContainText(review.textSnippet);
-      await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
-        review.photoCount,
-      );
-    }
+    await checkIfReviewCardsMatch(reviewsOnPageOne);
   });
 
   test("clicking 'Show more' expands the review card and changes the button text to 'Show less' and vice versa", async () => {
@@ -167,24 +173,7 @@ test.describe("homepage rendering", () => {
       await expect(pageButton).toHaveAttribute("aria-current", "page");
 
       const currentPageReviews = currentPageData.reviews;
-      for (const review of currentPageReviews) {
-        //each review card contains the right info
-        const reviewCard = homePage.reviewCardByRestaurant(
-          review.restaurant,
-          review.author,
-        );
-
-        await expect(reviewCard).toContainText(
-          `${review.author} created a review for ${review.restaurant}`,
-        );
-        await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
-          `Rating: ${review.rating} out of 5`,
-        );
-        await expect(reviewCard).toContainText(review.textSnippet);
-        await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
-          review.photoCount,
-        );
-      }
+      await checkIfReviewCardsMatch(currentPageReviews);
     }
   });
 
@@ -208,24 +197,7 @@ test.describe("homepage rendering", () => {
 
       await expect(reviewCards).toHaveCount(reviews.length); // the correct number of review cards is displayed on each page
 
-      for (const review of reviews) {
-        //each review card contains the right info
-        const reviewCard = homePage.reviewCardByRestaurant(
-          review.restaurant,
-          review.author,
-        );
-
-        await expect(reviewCard).toContainText(
-          `${review.author} created a review for ${review.restaurant}`,
-        );
-        await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
-          `Rating: ${review.rating} out of 5`,
-        );
-        await expect(reviewCard).toContainText(review.textSnippet);
-        await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
-          review.photoCount,
-        );
-      }
+      await checkIfReviewCardsMatch(reviews);
     }
   });
 });
