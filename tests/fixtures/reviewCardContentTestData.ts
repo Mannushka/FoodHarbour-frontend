@@ -148,3 +148,5 @@ export const PAGE_ONE_REVIEWS = REVIEW_CARD_CONTENT_TEST_DATA.filter(
 export const PAGE_TWO_REVIEWS = REVIEW_CARD_CONTENT_TEST_DATA.filter(
   (r) => r.page === 2,
 );
+
+export type ReviewFixtureEntry = (typeof REVIEW_CARD_CONTENT_TEST_DATA)[number];
