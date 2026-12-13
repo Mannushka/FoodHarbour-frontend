@@ -158,24 +158,37 @@ test.describe("homepage rendering", () => {
 
   test("pagination buttons: prev and next", async () => {
     let currentPage = 1;
+    const assertCurrentPage = async (pageNumber: number): Promise<void> => {
+      const pageData = reviewPages.find(
+        ({ pageNum }) => pageNum === pageNumber,
+      );
+      if (!pageData) {
+        throw new Error(`No review data for page ${pageNumber}`);
+      }
+      const pageButton = homePage.paginationNumberedPageButton(pageNumber);
+      const reviews = pageData.reviews;
+
+      await expect(pageButton).toHaveAttribute("aria-current", "page");
+
+      await expect(homePage.reviewCards).toHaveCount(reviews.length);
+
+      await assertReviewCardsMatch(reviews);
+    };
+
+    await assertCurrentPage(currentPage);
 
     for (let i = 0; i < reviewPages.length - 1; i++) {
       await homePage.paginationPrevNextButton("Next page").click();
-      const newCurrentPage = currentPage + 1;
-      const currentPageData = reviewPages.find(
-        (reviewPage) => reviewPage.pageNum === newCurrentPage,
-      );
-      if (!currentPageData) {
-        throw new Error(`No review data for page ${newCurrentPage}`);
-      }
-      currentPage = newCurrentPage;
-      const pageButton = homePage.paginationNumberedPageButton(currentPage);
-      await expect(pageButton).toHaveAttribute("aria-current", "page");
+      currentPage += 1;
 
-      const currentPageReviews = currentPageData.reviews;
+      await assertCurrentPage(currentPage);
+    }
 
-      await expect(homePage.reviewCards).toHaveCount(currentPageReviews.length);
-      await assertReviewCardsMatch(currentPageReviews);
+    for (let i = 0; i < reviewPages.length - 1; i++) {
+      await homePage.paginationPrevNextButton("Previous page").click();
+      currentPage -= 1;
+
+      await assertCurrentPage(currentPage);
     }
   });
 
