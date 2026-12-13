@@ -46,6 +46,9 @@ export class HomePage {
       name: new RegExp(`^Page ${pageNumber}(?: is your current page)?$`),
     });
   }
+  paginationPrevNextButton(name: string): Locator {
+    return this.paginationContainer.getByRole("button", { name: name });
+  }
 
   constructor(page: Page) {
     this.page = page;

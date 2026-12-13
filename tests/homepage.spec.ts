@@ -150,6 +150,44 @@ test.describe("homepage rendering", () => {
   //2) click the "next" button  -> it should open the next reviews page : new reviews are supposed to be visible, old reviews should not be visibile.
   //3) click the "previous" button -> it should open the prev page
 
+  test("pagination buttons: prev and next", async () => {
+    let currentPage = 1;
+
+    for (let i = 0; i < reviewPages.length - 1; i++) {
+      await homePage.paginationPrevNextButton("Next page").click();
+      const newCurrentPage = currentPage + 1;
+      const currentPageData = reviewPages.find(
+        (reviewPage) => reviewPage.pageNum === newCurrentPage,
+      );
+      if (!currentPageData) {
+        throw new Error(`No review data for page ${newCurrentPage}`);
+      }
+      currentPage = newCurrentPage;
+      const pageButton = homePage.paginationNumberedPageButton(currentPage);
+      await expect(pageButton).toHaveAttribute("aria-current", "page");
+
+      const currentPageReviews = currentPageData.reviews;
+      for (const review of currentPageReviews) {
+        //each review card contains the right info
+        const reviewCard = homePage.reviewCardByRestaurant(
+          review.restaurant,
+          review.author,
+        );
+
+        await expect(reviewCard).toContainText(
+          `${review.author} created a review for ${review.restaurant}`,
+        );
+        await expect(homePage.starRating(reviewCard)).toHaveAccessibleName(
+          `Rating: ${review.rating} out of 5`,
+        );
+        await expect(reviewCard).toContainText(review.textSnippet);
+        await expect(homePage.imagesInReviewCard(reviewCard)).toHaveCount(
+          review.photoCount,
+        );
+      }
+    }
+  });
+
   test("when users click the pagination buttons, the correct review pages and reviews should be shown, previusly visible reviews should be hidden", async () => {
     await expect(homePage.paginationNumberedPageButtons).toHaveCount(
       reviewPages.length,
