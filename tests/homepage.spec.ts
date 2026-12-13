@@ -19,14 +19,14 @@ const carouselSlideNavigationCases = [
   { button: "Previous", clicks: 2, expectedAlt: SECOND_IMAGE_ALT },
 ] as const;
 const PAGE_NUMBERS = [1, 2];
-const reviews = PAGE_ONE_REVIEWS;
-const longReviews = reviews.filter((review) => review.isLong);
-const shortReviews = reviews.filter((review) => !review.isLong);
-const reviewsOnPageTwo = PAGE_TWO_REVIEWS;
 const reviewPages = [
   { pageNum: 1, reviews: PAGE_ONE_REVIEWS },
   { pageNum: 2, reviews: PAGE_TWO_REVIEWS },
 ];
+const reviewsOnPageOne = PAGE_ONE_REVIEWS;
+const reviewsOnPageTwo = PAGE_TWO_REVIEWS;
+const longReviews = reviewsOnPageOne.filter((review) => review.isLong);
+const shortReviews = reviewsOnPageOne.filter((review) => !review.isLong);
 
 test.describe("homepage rendering", () => {
   let homePage: HomePage;
@@ -65,7 +65,7 @@ test.describe("homepage rendering", () => {
   test("recent activity page 1: 9 review cards render with author, rating, text and photos", async () => {
     await expect(homePage.reviewCards).toHaveCount(9);
 
-    for (const review of reviews) {
+    for (const review of reviewsOnPageOne) {
       const reviewCard = homePage.reviewCardByRestaurant(
         review.restaurant,
         review.author,
@@ -127,7 +127,7 @@ test.describe("homepage rendering", () => {
   test("clicking the restaurant name on the review card redirects the user to the restaurant page", async ({
     page,
   }) => {
-    for (const review of reviews) {
+    for (const review of reviewsOnPageOne) {
       await homePage.navigateToHomePage();
       // await page.goto("/");
       const reviewCard = homePage.reviewCardByRestaurant(
