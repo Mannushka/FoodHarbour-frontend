@@ -32,7 +32,7 @@ const shortReviews = reviewsOnPageOne.filter((review) => !review.isLong);
 test.describe("homepage rendering", () => {
   let homePage: HomePage;
 
-  const checkIfReviewCardsMatch = async (
+  const assertReviewCardsMatch = async (
     reviews: ReviewFixtureEntry[],
   ): Promise<void> => {
     for (const review of reviews) {
@@ -87,7 +87,7 @@ test.describe("homepage rendering", () => {
 
   test("recent activity page 1: 9 review cards render with author, rating, text and photos", async () => {
     await expect(homePage.reviewCards).toHaveCount(9);
-    await checkIfReviewCardsMatch(reviewsOnPageOne);
+    await assertReviewCardsMatch(reviewsOnPageOne);
   });
 
   test("clicking 'Show more' expands the review card and changes the button text to 'Show less' and vice versa", async () => {
@@ -173,7 +173,7 @@ test.describe("homepage rendering", () => {
       await expect(pageButton).toHaveAttribute("aria-current", "page");
 
       const currentPageReviews = currentPageData.reviews;
-      await checkIfReviewCardsMatch(currentPageReviews);
+      await assertReviewCardsMatch(currentPageReviews);
     }
   });
 
@@ -197,7 +197,7 @@ test.describe("homepage rendering", () => {
 
       await expect(reviewCards).toHaveCount(reviews.length); // the correct number of review cards is displayed on each page
 
-      await checkIfReviewCardsMatch(reviews);
+      await assertReviewCardsMatch(reviews);
     }
   });
 });
