@@ -173,6 +173,8 @@ test.describe("homepage rendering", () => {
       await expect(pageButton).toHaveAttribute("aria-current", "page");
 
       const currentPageReviews = currentPageData.reviews;
+
+      await expect(homePage.reviewCards).toHaveCount(currentPageReviews.length);
       await assertReviewCardsMatch(currentPageReviews);
     }
   });
