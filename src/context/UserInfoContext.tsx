@@ -5,6 +5,8 @@ import {
   useState,
   useEffect,
 } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+
 interface UserInfoProviderProps {
   children: ReactNode;
 }
@@ -21,15 +23,20 @@ export function useUserInfo() {
 }
 
 export function UserInfoProvider({ children }: UserInfoProviderProps) {
+  const { isAuthenticated, isLoading } = useAuth0();
+
   const storedUserId = JSON.parse(
-    localStorage.getItem("userId") || "0"
+    localStorage.getItem("userId") || "0",
   ) as number;
 
   const [userId, setUserId] = useState<number>(storedUserId);
 
   useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      setUserId(0);
+    }
     localStorage.setItem("userId", JSON.stringify(userId));
-  }, [userId]);
+  }, [userId, isLoading, isAuthenticated]);
 
   const updateUserId = (id: number): void => {
     setUserId(id);
