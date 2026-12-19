@@ -54,6 +54,11 @@ test.describe("homepage rendering", () => {
     }
   };
 
+  // const assertCorrectImageRendering = async (image) => {
+
+  //   await expect.poll(() => image.evaluate(image:HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+  // };
+
   test.beforeEach(async ({ page }) => {
     homePage = new HomePage(page);
     await homePage.navigateToHomePage();
@@ -213,6 +218,31 @@ test.describe("homepage rendering", () => {
       await expect(reviewCards).toHaveCount(reviews.length); // the correct number of review cards is displayed on each page
 
       await assertReviewCardsMatch(reviews);
+    }
+  });
+
+  test("all images in review cards load successfully", async () => {
+    for (const review of reviewsOnPageOne) {
+      const reviewCard = homePage.reviewCardByRestaurant(
+        review.restaurant,
+        review.author,
+      );
+
+      const reviewPhotos = homePage.imagesInReviewCard(reviewCard);
+      const photoLocators = await reviewPhotos.all();
+
+      await expect(reviewPhotos).toHaveCount(review.photoCount);
+
+      for (const photo of photoLocators) {
+        await expect
+          .poll(() =>
+            photo.evaluate(
+              (image: HTMLImageElement) =>
+                image.complete && image.naturalWidth > 0,
+            ),
+          )
+          .toBe(true);
+      }
     }
   });
 });
