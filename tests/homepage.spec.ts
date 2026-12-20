@@ -292,6 +292,14 @@ test.describe("homepage rendering", () => {
       );
     });
 
-    test("clicking the close icon closes lightbox", async () => {});
+    test("clicking Close closes the review lightbox", async () => {
+      const firstThumbnail = thumbnails.first();
+      await expect(firstThumbnail).toHaveAttribute("src", firstThumbnailPath);
+      await firstThumbnail.click();
+
+      await expect(homePage.reviewPhotosLightbox).toBeVisible();
+      await homePage.lightboxToolbarButtons("Close").click();
+      await expect(homePage.reviewPhotosLightbox).toBeHidden();
+    });
   });
 });
