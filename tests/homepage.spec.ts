@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { HomePage } from "./pages/HomePage";
 import {
   FIRST_IMAGE_ALT,
@@ -53,11 +53,6 @@ test.describe("homepage rendering", () => {
       );
     }
   };
-
-  // const assertCorrectImageRendering = async (image) => {
-
-  //   await expect.poll(() => image.evaluate(image:HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
-  // };
 
   test.beforeEach(async ({ page }) => {
     homePage = new HomePage(page);
@@ -245,51 +240,58 @@ test.describe("homepage rendering", () => {
       }
     }
   });
-
-  test("clicking a review thumbnail opens the lightbox on the selected photo", async () => {
-    const reviewCard = homePage.reviewCardByRestaurant("Chôm Chôm", "Mila");
-    const thumbnails = homePage.imagesInReviewCard(reviewCard);
-    const thirdThumbnail = thumbnails.nth(2);
-    const expectedPhotoPath = "/test-review-photos/review-02a.jpg";
-
-    await expect(thirdThumbnail).toHaveAttribute("src", expectedPhotoPath);
-    await thirdThumbnail.click();
-    await expect(homePage.reviewPhotosLightbox).toBeVisible();
-    await expect(homePage.activeReviewPhoto).toBeVisible();
-    await expect(homePage.activeReviewPhoto).toHaveAttribute(
-      "src",
-      expectedPhotoPath,
-    );
-  });
-
-  test("clicking the next and prev buttons change the active photo", async () => {
-    const reviewCard = homePage.reviewCardByRestaurant("Chôm Chôm", "Mila");
-    const thumbnails = homePage.imagesInReviewCard(reviewCard);
-    const secondThumbnail = thumbnails.nth(1);
+  test.describe("reviewPhotoLightbox", () => {
+    let selectedReviewCard: Locator;
+    let thumbnails: Locator;
+    const firstThumbnailPath = "/test-review-photos/review-02c.jpg";
     const secondThumbnailPath = "/test-review-photos/review-02b.jpg";
     const thirdThumbnailPath = "/test-review-photos/review-02a.jpg";
-    const prevButton = homePage.lightboxPrevNextButton("Previous");
-    const nextButton = homePage.lightboxPrevNextButton("Next");
 
-    await expect(secondThumbnail).toHaveAttribute("src", secondThumbnailPath);
-    await secondThumbnail.click();
-    await expect(homePage.reviewPhotosLightbox).toBeVisible();
-    await expect(homePage.activeReviewPhoto).toBeVisible();
-    await expect(homePage.activeReviewPhoto).toHaveAttribute(
-      "src",
-      secondThumbnailPath,
-    );
+    test.beforeEach(async () => {
+      selectedReviewCard = homePage.reviewCardByRestaurant("Chôm Chôm", "Mila");
+      thumbnails = homePage.imagesInReviewCard(selectedReviewCard);
+    });
 
-    await nextButton.click();
-    await expect(homePage.activeReviewPhoto).toHaveAttribute(
-      "src",
-      thirdThumbnailPath,
-    );
+    test("clicking a review thumbnail opens the lightbox on the selected photo", async () => {
+      const thirdThumbnail = thumbnails.nth(2);
 
-    await prevButton.click();
-    await expect(homePage.activeReviewPhoto).toHaveAttribute(
-      "src",
-      secondThumbnailPath,
-    );
+      await expect(thirdThumbnail).toHaveAttribute("src", thirdThumbnailPath);
+      await thirdThumbnail.click();
+      await expect(homePage.reviewPhotosLightbox).toBeVisible();
+      await expect(homePage.activeReviewPhoto).toBeVisible();
+      await expect(homePage.activeReviewPhoto).toHaveAttribute(
+        "src",
+        thirdThumbnailPath,
+      );
+    });
+
+    test("clicking the next and prev buttons change the active photo", async () => {
+      const secondThumbnail = thumbnails.nth(1);
+      const prevButton = homePage.lightboxPrevNextButton("Previous");
+      const nextButton = homePage.lightboxPrevNextButton("Next");
+
+      await expect(secondThumbnail).toHaveAttribute("src", secondThumbnailPath);
+      await secondThumbnail.click();
+      await expect(homePage.reviewPhotosLightbox).toBeVisible();
+      await expect(homePage.activeReviewPhoto).toBeVisible();
+      await expect(homePage.activeReviewPhoto).toHaveAttribute(
+        "src",
+        secondThumbnailPath,
+      );
+
+      await nextButton.click();
+      await expect(homePage.activeReviewPhoto).toHaveAttribute(
+        "src",
+        thirdThumbnailPath,
+      );
+
+      await prevButton.click();
+      await expect(homePage.activeReviewPhoto).toHaveAttribute(
+        "src",
+        secondThumbnailPath,
+      );
+    });
+
+    test("clicking the close icon closes lightbox", async () => {});
   });
 });
