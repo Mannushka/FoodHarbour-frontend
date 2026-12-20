@@ -261,4 +261,35 @@ test.describe("homepage rendering", () => {
       expectedPhotoPath,
     );
   });
+
+  test("clicking the next and prev buttons change the active photo", async () => {
+    const reviewCard = homePage.reviewCardByRestaurant("Chôm Chôm", "Mila");
+    const thumbnails = homePage.imagesInReviewCard(reviewCard);
+    const secondThumbnail = thumbnails.nth(1);
+    const secondThumbnailPath = "/test-review-photos/review-02b.jpg";
+    const thirdThumbnailPath = "/test-review-photos/review-02a.jpg";
+    const prevButton = homePage.lightboxPrevNextButton("Previous");
+    const nextButton = homePage.lightboxPrevNextButton("Next");
+
+    await expect(secondThumbnail).toHaveAttribute("src", secondThumbnailPath);
+    await secondThumbnail.click();
+    await expect(homePage.reviewPhotosLightbox).toBeVisible();
+    await expect(homePage.activeReviewPhoto).toBeVisible();
+    await expect(homePage.activeReviewPhoto).toHaveAttribute(
+      "src",
+      secondThumbnailPath,
+    );
+
+    await nextButton.click();
+    await expect(homePage.activeReviewPhoto).toHaveAttribute(
+      "src",
+      thirdThumbnailPath,
+    );
+
+    await prevButton.click();
+    await expect(homePage.activeReviewPhoto).toHaveAttribute(
+      "src",
+      secondThumbnailPath,
+    );
+  });
 });

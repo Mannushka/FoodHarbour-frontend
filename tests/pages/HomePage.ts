@@ -52,6 +52,12 @@ export class HomePage {
   paginationPrevNextButton(name: string): Locator {
     return this.paginationContainer.getByRole("button", { name: name });
   }
+  lightboxPrevNextButton(name: "Previous" | "Next"): Locator {
+    return this.reviewPhotosLightbox.getByRole("button", {
+      name: name,
+      exact: true,
+    });
+  }
 
   constructor(page: Page) {
     this.page = page;
