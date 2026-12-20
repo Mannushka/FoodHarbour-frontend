@@ -10,6 +10,8 @@ export class HomePage {
   readonly reviewCards: Locator;
   readonly paginationContainer: Locator;
   readonly paginationNumberedPageButtons: Locator;
+  readonly reviewPhotosLightbox: Locator;
+  readonly activeReviewPhoto: Locator;
 
   reviewCardByRestaurant(restaurantName: string, author: string): Locator {
     return this.reviewCardsContainer.locator(".review-card", {
@@ -19,6 +21,7 @@ export class HomePage {
   imagesInReviewCard(card: Locator): Locator {
     return card.locator(".images-container").getByRole("img");
   }
+
   carouselButton(buttonName: "Next" | "Previous"): Locator {
     return this.imageCarousel.getByRole("button", { name: buttonName });
   }
@@ -73,6 +76,11 @@ export class HomePage {
     this.paginationNumberedPageButtons = this.paginationContainer.getByRole(
       "button",
       { name: new RegExp(/^Page \d+(?: is your current page)?$/) },
+    );
+
+    this.reviewPhotosLightbox = page.locator(".yarl__root.yarl__portal_open");
+    this.activeReviewPhoto = this.reviewPhotosLightbox.locator(
+      ".yarl__slide_current img.yarl__slide_image",
     );
   }
 

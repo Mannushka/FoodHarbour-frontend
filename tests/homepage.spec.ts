@@ -245,4 +245,20 @@ test.describe("homepage rendering", () => {
       }
     }
   });
+
+  test("clicking a review thumbnail opens the lightbox on the selected photo", async () => {
+    const reviewCard = homePage.reviewCardByRestaurant("Chôm Chôm", "Mila");
+    const thumbnails = homePage.imagesInReviewCard(reviewCard);
+    const thirdThumbnail = thumbnails.nth(2);
+    const expectedPhotoPath = "/test-review-photos/review-02a.jpg";
+
+    await expect(thirdThumbnail).toHaveAttribute("src", expectedPhotoPath);
+    await thirdThumbnail.click();
+    await expect(homePage.reviewPhotosLightbox).toBeVisible();
+    await expect(homePage.activeReviewPhoto).toBeVisible();
+    await expect(homePage.activeReviewPhoto).toHaveAttribute(
+      "src",
+      expectedPhotoPath,
+    );
+  });
 });
