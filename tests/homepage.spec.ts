@@ -240,6 +240,7 @@ test.describe("homepage rendering", () => {
       }
     }
   });
+
   test.describe("reviewPhotoLightbox", () => {
     let selectedReviewCard: Locator;
     let thumbnails: Locator;
@@ -301,5 +302,22 @@ test.describe("homepage rendering", () => {
       await homePage.lightboxToolbarButtons("Close").click();
       await expect(homePage.reviewPhotosLightbox).toBeHidden();
     });
+  });
+
+  test("previous page control is unavailable on the first page", async () => {
+    const firstPageButton = homePage.paginationNumberedPageButton(1);
+    const previousButton = homePage.paginationPrevNextButton("Previous");
+
+    await expect(firstPageButton).toHaveAttribute("aria-current", "page");
+    await expect(previousButton).toBeDisabled();
+  });
+  test("next page control is unavailable on the last page", async () => {
+    const lastPageNumber = reviewPages.length;
+    const lastPageButton =
+      homePage.paginationNumberedPageButton(lastPageNumber);
+    const nextButton = homePage.paginationPrevNextButton("Next");
+    await lastPageButton.click();
+    await expect(lastPageButton).toHaveAttribute("aria-current", "page");
+    await expect(nextButton).toBeDisabled();
   });
 });
